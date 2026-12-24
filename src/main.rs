@@ -24,8 +24,8 @@ USAGE:
   kivadb run <file.kva>       Run the commands of a file (--keep-going: do not stop at an error)
   kivadb tls [renew]          Show the server's TLS certificate (renew: create a new one)
   kivadb keygen               Print a new encryption key (for KIVADB_ENCRYPTION_KEY)
-  kivadb migrate <plan|apply|status|verify|rollback|layout-plan>\n\
-  kivadb migrate copy-layout --target <new-directory>\n\
+  kivadb migrate <plan|apply|status|verify|rollback|layout-plan>
+  kivadb migrate copy-layout --target <new-directory>
   kivadb doctor [--json]      Look for what could stop KivaDB or lose data (reads only)
   kivadb backup -o <f.tar.gz> Save the home (or -w <workspace>) to an archive, even while running
   kivadb restore <f.tar.gz>   Restore an archive (--target <dir>, --as <name>, --check: only verify)
@@ -37,14 +37,14 @@ USAGE:
   kivadb serve [OPTIONS]      Run the server in this terminal (Ctrl+C to stop)
 
 SHELL OPTIONS:
-  -w, --workspace <name>      Workspace to open (default: your home workspace)
+  -w, --workspace <name>      Collection (workspace) to open (default: your default one)
   -u, --user <name>           Log in as this user
   -p, --password <password>   Password (prompted when omitted)
   -e <command>                Run a command and exit (repeatable)
       --connect <host:port>   Connect to a running server instead of opening files
-      --hierarchical-client  Negotiate hierarchy/1 over --connect
+      --hierarchical-client   Negotiate hierarchy/1 over --connect
       --tls                   Encrypt that connection (TLS); a new server is shown first
-      --hierarchy-preview     Open the administrative hierarchy preview\n\
+      --hierarchy-preview     Open the administrative hierarchy preview
       --tls-fingerprint <fp>  Accept only the server certificate with this SHA-256
       --no-listen             Do not accept other local shells on this instance
 
@@ -914,4 +914,19 @@ fn main() {
     let code = shell::run_embedded(inst.clone(), args.shell.clone());
     inst.shutdown();
     finish(&notice, code);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::USAGE;
+
+    /// Every line under a heading keeps its indentation: a `\n\` at the end
+    /// of a line of the literal would strip the spaces of the next one.
+    #[test]
+    fn usage_lines_stay_indented() {
+        for line in USAGE.lines().skip(1) {
+            let heading = line.ends_with(':') && !line.starts_with(' ');
+            assert!(line.is_empty() || heading || line.starts_with("  "), "unindented help line: {line:?}");
+        }
+    }
 }
