@@ -59,6 +59,7 @@ The complete manual for KivaDB 2.0.0. It starts from zero: if you have never use
 * [Chapter 32 — Limits and scope](#chapter-32--limits-and-scope)
 * [Chapter 33 — Upgrading from KivaDB 1.x to 2.0](#chapter-33--upgrading-from-kivadb-1x-to-20)
 * [Glossary](#glossary)
+* [Appendix — The hierarchy preview (opt-in)](#appendix--the-hierarchy-preview-opt-in)
 
 ---
 
@@ -6514,6 +6515,10 @@ The accounts saved by 2.0 carry the new model. 1.7.1 reads them, but gives each 
 | **Workspace** | The name of a collection before 2.0; the `workspace` commands still work |
 
 
+## Appendix — The hierarchy preview (opt-in)
+
+KivaDB 2.0.0 ships a preview of the managed hierarchy (instance, project, collection). It is **off by default and not for production**: a home started without the options below keeps the collections, grants and ports of the chapters above, and no data is moved. What each phase checks, and what remains, is in the [readiness report](docs/testing/workspace-hierarchy-readiness.md).
+
 ### Administrative preview and physical layout snapshots
 
 Use `--hierarchy-preview` to try the hierarchical shell. Each of
@@ -6550,8 +6555,8 @@ Set `storage.managed_open_engines` to change the number of managed stores
 kept open after restart. The default is 32. `hierarchy engines` displays
 aggregate activity for administrators.
 
-Network access, replication, scripts and managed backup/restore remain
-unavailable in this mode. See the
+Replication, scripts and managed backup/restore remain unavailable in this
+mode; network access is in the next section. See the
 [managed data architecture](docs/architecture/WORKSPACE_HIERARCHY.md#local-managed-data-routing).
 
 
@@ -6576,3 +6581,14 @@ the listener. Administrators can inspect aggregate timings with
 `hierarchy timings` when `server.native_metrics` is enabled.
 
 See the [native hierarchical protocol](docs/architecture/NATIVE_HIERARCHICAL_PROTOCOL.md).
+
+### Managed REST and Redis listeners
+
+Add `--hierarchical-http` and `--hierarchical-resp` to `kivadb serve
+--hierarchical-tcp` (or `kivadb start`) to serve the same managed collections
+over REST (`/v2/...`, HTTP Basic credentials or a revocable Bearer session) and the Redis
+protocol (`AUTH`, then `KIVA.USE` to select a collection). Both use the
+catalog, grants and transactions of native TCP. A managed instance turns off
+the REST and Redis routes of Chapters 21 and 23; an instance started without
+these options keeps them. Non-loopback listeners require TLS. See the
+[adapter guide](docs/architecture/HIERARCHICAL_REST_RESP.md).

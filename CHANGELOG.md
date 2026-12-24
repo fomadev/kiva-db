@@ -4,41 +4,6 @@ Every version of KivaDB, newest first. Version numbers follow [Semantic Versioni
 
 ## [Unreleased]
 
-- Adds bounded, revocable Bearer sessions and aggregate timing for the opt-in
-  hierarchical REST adapter. Basic authentication and live grant checks
-  remain available.
-- Adds opt-in hierarchical REST and Redis RESP listeners that share managed
-  permissions, collection identities and data with native TCP. See the
-  [adapter guide](docs/architecture/HIERARCHICAL_REST_RESP.md) for coverage.
-
-- Splits hierarchical TCP reads, data work, authentication and control
-  into bounded FIFO admission lanes. Full lanes return an explicit
-  pre-execution busy error.
-- Reuses native frame buffers, sends replies without a payload copy and
-  adds optional aggregate request timings.
-
-- Adds explicit `hierarchy/1` negotiation for authenticated native TCP
-  sessions and typed Rust collection handles. This mode uses the managed
-  catalog and grants for framed commands, binary keys and structured data
-  operations.
-
-- Allows concurrent local managed data commands under a shared authorization
-  barrier. The managed engine registry uses a configurable limit and evicts
-  the least recently used idle store.
-- Adds explicit managed collection compaction with an on-disk intent for
-  recovering the replacement file identity after interruption.
-
-- Adds the opt-in local `hierarchy data` mode for data and transactions in
-  managed collections. Collection engines follow stable identities and pending
-  transactions recheck current grants at commit. Network and migration cutover
-  remain pending.
-
-- Adds verified offline export of staged collections into the proposed
-  physical workspace layout. Exports retain their source backup and cannot be
-  opened as serving homes.
-- Adds resource-specific help, workspace details, and `rename <old> to <new>`
-  in the administrative hierarchy preview.
-
 Accounts reach only what they are granted, and projects group the workspaces of one application under its name (`travel.places`, `school.places`). Dates, times and datetimes are types of their own, with time zones.
 
 ### Upgrading
@@ -134,6 +99,17 @@ Accounts reach only what they are granted, and projects group the workspaces of 
 * The Docker image of 2.0 did not build: its `Dockerfile` left out the benchmarks that `Cargo.toml` names, and cargo refused the manifest. The image of every pull request is now built and started.
 * Dependencies with security advisories updated: `zip` 9.8 (RUSTSEC-2026-0367, 0368, 0369, 0429, 0545 and 0548, all in functions KivaDB does not call: `kivadb update` reads the executable out of the archive in memory, after checking its SHA-256, and extracts nothing to disk), `url` 2.5.9 (RUSTSEC-2026-0592) and `rustix` 1.1.6 (RUSTSEC-2026-0486); `clipboard-win` 5.4.1, withdrawn by its author, is replaced by 5.4.3. `cargo audit` finds no vulnerability; it marks `chrono` and `chrono-tz` as unmaintained, with no replacement yet.
 * `kivadb update` could trust a certificate signed through the emSign intermediates whose private keys are now known (RUSTSEC-2026-0381, RUSTSEC-2026-0382): rustls-webpki 0.103.16 and webpki-roots 1.0.11 refuse them.
+
+### Hierarchy preview (opt-in, not for production)
+
+None of this is on by default: a home started without these options serves the collections, grants and ports described above. The [readiness report](docs/testing/workspace-hierarchy-readiness.md) lists what each phase checks and what remains.
+
+* Offline staging of the hierarchy (`kivadb migrate`), with apply, verify and rollback that keep the legacy files, and a verified offline export of staged collections into the proposed physical layout. Exports keep their source backup and cannot be opened as serving homes.
+* The administrative preview (`kivadb --hierarchy-preview`): resource-specific help, workspace details and `rename <old> to <new>`.
+* The local `hierarchy data` mode for data and transactions in managed collections. Collection engines follow stable identities, and pending transactions recheck current grants at commit. Local managed data commands run concurrently under a shared authorization barrier; the managed engine registry has a configurable limit and evicts the least recently used idle store. Explicit managed compaction writes an on-disk intent, so an interrupted replacement is recovered.
+* Explicit `hierarchy/1` negotiation for authenticated native TCP sessions, and typed Rust collection handles. This mode uses the managed catalog and grants for framed commands, binary keys and structured data operations. Reads, data work, authentication and control go through bounded FIFO admission lanes; a full lane answers an explicit busy error before running anything. Native frame buffers are reused, replies are sent without copying their payload, and aggregate request timings are optional.
+* Hierarchical REST and Redis RESP listeners that share managed permissions, collection identities and data with native TCP ([adapter guide](docs/architecture/HIERARCHICAL_REST_RESP.md)). The REST adapter also offers bounded, revocable Bearer sessions and aggregate timings; Basic authentication and live grant checks remain available.
+* Still to come: driver support, push, backup, restore, replication and `doctor` for managed collections, and the final migration of a serving home.
 
 ### Known limits
 

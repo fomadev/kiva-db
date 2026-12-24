@@ -1,6 +1,15 @@
 # Workspace hierarchy readiness
 
-**NOT READY**
+**NOT READY for production.** The hierarchy is an opt-in preview in 2.0.0:
+nothing below is active in a home started without the hierarchy options, and
+the production readiness of 2.0.0 itself is assessed in
+[production-readiness-2.0.0.md](production-readiness-2.0.0.md).
+
+This report grows one phase at a time. Each section gives the state at the
+end of its phase, so a NOT TESTED line of an early phase may be covered by a
+later one; the [Phase 7B](#phase-7b-rest-and-resp) sections list what remains.
+
+## Phase 1 catalog and startup validation
 
 Startup validates staged hierarchy metadata and exposes typed identity lookup.
 The preflight checks registered physical paths, while data access still uses
@@ -13,17 +22,17 @@ legacy registrations.
 | Migration mapping | PASS | Tests cover standalone stores, an occupied `legacy` name and refusal of orphaned or conflicting input |
 | Startup validation and lookup | PASS | Integration tests reopen staged IDs, preserve routing and reject a malformed record |
 | Catalog storage | PASS | Tests cover encrypted and unencrypted reopen, rollback on validation errors and rejection of a stale writer |
-| Crash recovery | NON TESTÉ | The store reuses the engine transaction format. Crash tests spanning catalog and collection files are outstanding |
+| Crash recovery | NOT TESTED | The store reuses the engine transaction format. Crash tests spanning catalog and collection files are outstanding |
 | Migration preflight | PASS | Missing or shared store paths are rejected and valid registered directories are retained |
-| Hierarchical activation | NON TESTÉ | The runtime continues using legacy routes and grants |
-| Engine, CLI and network integration | NON TESTÉ | Session context, CRUD, navigation, compatibility protocol, Rust API integration and drivers are outstanding |
-| Security and concurrency | NON TESTÉ | The model validates parent relationships. Cross-workspace authorization, revocation and concurrent administrative operations are outstanding |
-| Backup, replication, and doctor | NON TESTÉ | Remain bound to the existing storage names |
+| Hierarchical activation | NOT TESTED | The runtime continues using legacy routes and grants |
+| Engine, CLI and network integration | NOT TESTED | Session context, CRUD, navigation, compatibility protocol, Rust API integration and drivers are outstanding |
+| Security and concurrency | NOT TESTED | The model validates parent relationships. Cross-workspace authorization, revocation and concurrent administrative operations are outstanding |
+| Backup, replication, and doctor | NOT TESTED | Remain bound to the existing storage names |
 | Historical fixture preview | PASS | Mapping and reopening of staged metadata checked on copies of 1.7.1, encrypted 1.7.1, and release candidates 2, 3 and 4. Two absent personal stores in the unencrypted 1.7.1 fixture are rejected before being materialized on the test copy |
-| Benchmarks and migrated fixtures | NON TESTÉ | No end-to-end migration or scale comparison has been run |
-| Multiplatform CI | NON TESTÉ | Verify this branch's CI before evaluating platform coverage |
+| Benchmarks and migrated fixtures | NOT TESTED | No end-to-end migration or scale comparison has been run |
+| Multiplatform CI | NOT TESTED | Verify this branch's CI before evaluating platform coverage |
 
-## Changes and verification
+### Phase 1 changes and verification
 
 Updated `src/catalog.rs`, `src/engine.rs`, `src/instance.rs`, `tests/compat.rs`,
 `tests/workspace_hierarchy.rs`, the architecture document and this report.
@@ -56,9 +65,9 @@ release binary generated a home and reopened it after apply and rollback.
 | Concurrency and path identity | PASS | Home and store locks, missing files and shared physical store identity |
 | Interruption recovery | PASS | Before and after atomic publication and withdrawal under crash injection |
 | Encrypted transaction regression | PASS | The new test fails on `fb73764` and passes with the corrected engine. Also verifies reopen and process crash after append |
-| Hierarchical grant translation | NON TESTÉ | Existing grants stay active. No hierarchical grant adapter is activated |
+| Hierarchical grant translation | NOT TESTED | Existing grants stay active. No hierarchical grant adapter is activated |
 | Historical executable interoperability | PASS | RC10 on Linux read the original order after apply, then read both the order and a later write after rollback. Other historical executables were not run for this scenario |
-| Power-loss durability on Windows | NON TESTÉ | Atomic visibility and process crash recovery do not prove hardware durability |
+| Power-loss durability on Windows | NOT TESTED | Atomic visibility and process crash recovery do not prove hardware durability |
 
 The staging manifest is separate from the legacy engine files and does not
 participate in backup or replication for live hierarchical serving. The next
@@ -80,8 +89,8 @@ routes.
 | Session isolation | PASS | Separate native TCP contexts, restricted login, and binary and structured data access refused |
 | Changes in another session | PASS | Rename follows identity, drop falls back to a surviving parent, and recreated names do not rebind |
 | Staged migration boundary | PASS | Preview reads the staged catalog without editing it, and legacy topology commands are refused |
-| Hierarchical data grants | NON TESTÉ | Authorization and data engine identity routing remain legacy |
-| Live hierarchical storage and driver integration | NON TESTÉ | Requires grant, protocol and maintenance integration before activation |
+| Hierarchical data grants | NOT TESTED | Authorization and data engine identity routing remain legacy |
+| Live hierarchical storage and driver integration | NOT TESTED | Requires grant, protocol and maintenance integration before activation |
 
 ## Phase 4A physical layout preview and export
 
@@ -96,9 +105,9 @@ preview shows planned workspace paths and exposes resource-specific help.
 | FS14 | PASS for offline export | Interrupted copy stays unpublished and retries into a new destination |
 | FS15–FS16 | PASS on Linux for traversal and symlink refusal | Windows reparse-point check awaits a dedicated junction test |
 | CLI01–CLI04 | PASS in preview | Scoped lists, explicit missing-project error, and resource help |
-| Active layout lifecycle | NON TESTÉ | Online allocation, engine reopen, rename and retired storage remain outstanding |
-| AUTH01–AUTH04 and DATA01–DATA04 | NON TESTÉ | Authorization and routing still use the legacy implementation |
-| Performance and capacity preflight | NON TESTÉ | No phase-specific benchmarks or free-space estimator |
+| Active layout lifecycle | NOT TESTED | Online allocation, engine reopen, rename and retired storage remain outstanding |
+| AUTH01–AUTH04 and DATA01–DATA04 | NOT TESTED | Authorization and routing still use the legacy implementation |
+| Performance and capacity preflight | NOT TESTED | No phase-specific benchmarks or free-space estimator |
 
 The export does not turn into a runnable database. Protocols and maintenance
 must be integrated before any cutover to the proposed filesystem layout.

@@ -12,6 +12,9 @@ Users read the manual, [DOCUMENTATION.md](../DOCUMENTATION.md), and what each ve
 | [NATIVE_DOCUMENTS.md](architecture/NATIVE_DOCUMENTS.md) | Typed values inside documents, the `KDOC` encoding and storage format 3, extended JSON |
 | [RANDOM_FUNCTIONS.md](architecture/RANDOM_FUNCTIONS.md) | Random values, UUIDs, shuffling, sampling, `order by random()` |
 | [PROJECTS_AND_COLLECTIONS.md](architecture/PROJECTS_AND_COLLECTIONS.md) | Projects and collections, their folders, export and import, expiry in the change journal |
+| [WORKSPACE_HIERARCHY.md](architecture/WORKSPACE_HIERARCHY.md) | The opt-in hierarchy preview: its model, the offline migration and the physical layout export |
+| [NATIVE_HIERARCHICAL_PROTOCOL.md](architecture/NATIVE_HIERARCHICAL_PROTOCOL.md) | The `hierarchy/1` negotiation of the native TCP protocol, for the preview |
+| [HIERARCHICAL_REST_RESP.md](architecture/HIERARCHICAL_REST_RESP.md) | The REST and Redis listeners of the preview, their authorization and limits |
 
 ## benchmarks: what it costs
 
@@ -31,3 +34,4 @@ Every figure comes with the run that produced it, in [benchmarks/runs](benchmark
 | [production-readiness-2.0.0.md](testing/production-readiness-2.0.0.md) | The audit before 2.0.0: each criterion PASS, FAIL or NOT TESTED, with its proof |
 | [transaction-crash-audit.md](testing/transaction-crash-audit.md) | What a commit does on its way to the disk, where a crash can stop it, and what a restart must find |
 | [transaction-crash-matrix.md](testing/transaction-crash-matrix.md) | Every crash case, what a restart may find, and the test that checks it |
+| [workspace-hierarchy-readiness.md](testing/workspace-hierarchy-readiness.md) | The hierarchy preview, phase by phase: what is checked, what remains before production |

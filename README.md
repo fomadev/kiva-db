@@ -92,13 +92,17 @@ Type `help` inside the shell for the list of commands.
 
 Prefer a window? **[Kiva Studio](https://fomadev.github.io/projects/kiva-studio/)** is the desktop client for Windows, Linux and macOS: data browser, query builder, similarity search, users and server health.
 
-## Hierarchy preview and layout export
+## Hierarchy preview (opt-in)
 
-Use `kivadb --hierarchy-preview` for the administrative hierarchy preview.
-`workspace help`, `project help`, and `collection help` document its commands.
-For an offline staged migration, `kivadb migrate layout-plan` shows where its
-collections would fit in the managed layout. See the
-[offline export procedure](docs/architecture/WORKSPACE_HIERARCHY.md#physical-layout-export).
+KivaDB 2.0.0 also ships a preview of the managed hierarchy (instance, project, collection), **off by default and not for production**. A home started without these options is not changed by them.
+
+| To try | Use |
+| :--- | :--- |
+| The administrative preview | `kivadb --hierarchy-preview` (`workspace help`, `project help`, `collection help`) |
+| Offline staging and export | `kivadb migrate plan`, `apply`, `verify`, `rollback`, `layout-plan`, `copy-layout` ([procedure](docs/architecture/WORKSPACE_HIERARCHY.md#physical-layout-export)) |
+| Managed network access | `kivadb serve --hierarchical-tcp` (with `--hierarchical-http`, `--hierarchical-resp`), then `kivadb --connect <address> --hierarchical-client` ([adapter guide](docs/architecture/HIERARCHICAL_REST_RESP.md)) |
+
+What each phase checks, and what remains before it can serve production data, is in the [readiness report](docs/testing/workspace-hierarchy-readiness.md).
 
 ## Documentation
 
@@ -123,6 +127,7 @@ Everything is explained step by step, with examples, in **[DOCUMENTATION.md](DOC
 | `drivers/node/` | The official Node.js driver (npm package `@fomadev/kivadb`) |
 | `drivers/python/` | The official Python driver (package `kivadb`) |
 | `examples/nodejs/` | A dependency-free Node.js client, to read the protocol |
+| `examples/hierarchy_*` | Load generators for the hierarchy preview (routing, native TCP, REST and RESP) |
 | `benches/` | The benchmarks: one version against another, and the query planner |
 | `docs/` | How 2.0 was designed, measured and tested ([docs/README.md](docs/README.md)) |
 | `Dockerfile`, `docker-compose.yml` | The Docker image and a ready-to-use Compose file |
