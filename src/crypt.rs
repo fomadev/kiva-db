@@ -24,7 +24,7 @@
 
 use crate::config::Config;
 use crate::error::{KivaError, Result};
-use crate::format::{parse_header, FLAG_ENCRYPTED, REC_HEADER_LEN};
+use crate::format::{parse_header, FLAG_ENCRYPTED, FLAG_TXN_COMMIT, REC_HEADER_LEN};
 use ring::aead::{Aad, LessSafeKey, Nonce, Tag, UnboundKey, AES_256_GCM, NONCE_LEN};
 use std::path::Path;
 use std::sync::Arc;
@@ -320,7 +320,18 @@ pub fn open_record(keys: Option<&Keys>, rec: &[u8]) -> std::result::Result<(Vec<
     if h.flags & FLAG_ENCRYPTED == 0 {
         return Ok((rec[REC_HEADER_LEN..REC_HEADER_LEN + k].to_vec(), rec[REC_HEADER_LEN + k..].to_vec()));
     }
-    let mut plain = open_with(keys, Domain::Record, &rec[4..REC_HEADER_LEN], &rec[REC_HEADER_LEN..])?;
+    let header = &rec[4..REC_HEADER_LEN];
+    let mut plain = match open_with(keys, Domain::Record, header, &rec[REC_HEADER_LEN..]) {
+        // Up to 2.0.0-rc.10, the final record of a transaction was sealed
+        // first and given its commit marker afterwards, so its tag covers the
+        // header without the marker. Such a record is read with that header.
+        Err(OpenError::Tampered) if h.flags & FLAG_TXN_COMMIT != 0 => {
+            let mut sealed_header = header.to_vec();
+            sealed_header[7] &= !FLAG_TXN_COMMIT;
+            open_with(keys, Domain::Record, &sealed_header, &rec[REC_HEADER_LEN..])?
+        }
+        other => other?,
+    };
     if plain.len() < k {
         return Err(OpenError::Tampered);
     }

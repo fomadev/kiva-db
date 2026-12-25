@@ -355,8 +355,10 @@ fn concurrent_case(tag: &str, point: &str, hit: u64, made_expected: std::ops::Ra
     // Every batch here is a transfer: the one stopped is there or not, as
     // its point says, and every one before it. A point reached after the
     // engine lock is released (`batch.before_sync`) may find other clients'
-    // batches already written behind it, at most one per other client: they
-    // are not on disk yet, but a process crash keeps what reached the system.
+    // batches written behind it: they are not on disk yet, but a process
+    // crash keeps what reached the system. Their number has no bound, since
+    // the other clients go on committing (each its own fsync) until the
+    // process ends, after the point has written its mark.
     assert!(made_expected.contains(&made), "{point}: {made} transfers found, expected {made_expected:?}");
 }
 
@@ -368,7 +370,7 @@ fn concurrent_commits_stopped_after_the_write() {
 #[test]
 fn concurrent_commits_with_sync_writes_stopped_before_the_fsync() {
     // Group commit: other sessions may wait on the same fsync.
-    concurrent_case("crash_concurrent_sync", "batch.before_sync", 40, 40..=43, &["config set sync_writes true"]);
+    concurrent_case("crash_concurrent_sync", "batch.before_sync", 40, 40..=u64::MAX, &["config set sync_writes true"]);
 }
 
 #[test]
