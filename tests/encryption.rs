@@ -316,3 +316,27 @@ fn encrypted_transaction_survives_crash_after_commit_append() {
     assert!(out.status.success(), "{out:?}");
     assert!(String::from_utf8_lossy(&out.stdout).contains("balance: 42 [int]"), "{out:?}");
 }
+
+/// Up to 2.0.0-rc.10, the final record of an encrypted transaction was given
+/// its commit marker after it was sealed. The fixture was written by the
+/// executable of rc.10 (`set before`, a transaction of `account.a` and
+/// `account.b`, `set after`) with the public test key `00…01`.
+#[test]
+fn an_encrypted_transaction_of_rc10_reads_back_with_and_without_its_hint() {
+    let mut key = [0u8; 32];
+    key[31] = 1;
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/v2.0.0-rc.10-encrypted-txn");
+    for with_hint in [true, false] {
+        let dir = TempDir::new(if with_hint { "rc10_txn_hint" } else { "rc10_txn_scan" });
+        let path = dir.path().join("store.kiva");
+        std::fs::copy(fixture.join("store.kiva"), &path).unwrap();
+        if with_hint {
+            std::fs::copy(fixture.join("store.kiva.hint"), sidecar(&path, "hint")).unwrap();
+        }
+        let e = Engine::open(&path, opts(Some(Arc::new(Keys::new(&key, &[]))))).unwrap();
+        for (k, v) in [("before", 1), ("account.a", 10), ("account.b", 20), ("after", 99)] {
+            assert_eq!(e.get(k).unwrap().unwrap().0, Value::from_json(json!(v)), "{k}, hint: {with_hint}");
+        }
+        assert!(e.check(false).unwrap().corrupted.is_empty(), "hint: {with_hint}");
+    }
+}
