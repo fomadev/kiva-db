@@ -6,7 +6,7 @@
 
 KivaDB is a multi-model database you can start in one command: typed key-value data, documents with indexes and queries, and vector search for AI, in a single executable written in Rust. You organise it in projects and collections, and talk to it from its shell, from any language (its own protocol, the Redis protocol, or HTTP), or from Kiva Studio, its desktop application.
 
-**Current release: 2.0.0** &nbsp;|&nbsp; **[Read the full documentation → DOCUMENTATION.md](DOCUMENTATION.md)** &nbsp;|&nbsp; **[What is new in 2.0](DOCUMENTATION.md#what-is-new-in-20)** &nbsp;|&nbsp; **[Upgrading from 1.x](DOCUMENTATION.md#chapter-33--upgrading-from-kivadb-1x-to-20)**
+**Current release: 2.0.0** (2026-12-25) &nbsp;|&nbsp; **[Read the full documentation → DOCUMENTATION.md](DOCUMENTATION.md)** &nbsp;|&nbsp; **[What is new in 2.0](DOCUMENTATION.md#what-is-new-in-20)** &nbsp;|&nbsp; **[Upgrading from 1.x](DOCUMENTATION.md#chapter-33--upgrading-from-kivadb-1x-to-20)** &nbsp;|&nbsp; **[Changelog](CHANGELOG.md)**
 
 ## What it does
 
@@ -129,7 +129,7 @@ Everything is explained step by step, with examples, in **[DOCUMENTATION.md](DOC
 | `examples/nodejs/` | A dependency-free Node.js client, to read the protocol |
 | `examples/hierarchy_*` | Load generators for the hierarchy preview (routing, native TCP, REST and RESP) |
 | `benches/` | The benchmarks: one version against another, and the query planner |
-| `docs/` | How 2.0 was designed, measured and tested ([docs/README.md](docs/README.md)) |
+| `docs/` | For contributors: how 2.0 was designed, measured and tested ([docs/README.md](docs/README.md)) |
 | `Dockerfile`, `docker-compose.yml` | The Docker image and a ready-to-use Compose file |
 | `.github/workflows/` | Tests on Windows, Linux and macOS; releases and the Docker image on every version tag |
 | `DOCUMENTATION.md` | The complete manual |
