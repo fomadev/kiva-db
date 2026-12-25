@@ -1,12 +1,32 @@
 <p align="center">
-  <img src="ban.png" alt="KivaDB Logo">
+  <img src="assets/kivadb-icon.png" alt="KivaDB icon" width="128" height="128">
 </p>
 
-# KivaDB
+<h1 align="center">KivaDB</h1>
 
-KivaDB is a multi-model database you can start in one command: typed key-value data, documents with indexes and queries, and vector search for AI, in a single executable written in Rust. You organise it in projects and collections, and talk to it from its shell, from any language (its own protocol, the Redis protocol, or HTTP), or from Kiva Studio, its desktop application.
+<p align="center">
+  <b>Key-value, documents and vector search in one executable, written in Rust.</b>
+</p>
 
-**Current release: 2.0.0** (2026-12-25) &nbsp;|&nbsp; **[Read the full documentation → DOCUMENTATION.md](DOCUMENTATION.md)** &nbsp;|&nbsp; **[What is new in 2.0](DOCUMENTATION.md#what-is-new-in-20)** &nbsp;|&nbsp; **[Upgrading from 1.x](DOCUMENTATION.md#chapter-33--upgrading-from-kivadb-1x-to-20)** &nbsp;|&nbsp; **[Changelog](CHANGELOG.md)**
+<p align="center">
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/release-2.0.0-1E88E5?style=flat-square" alt="Release 2.0.0"></a>
+  <img src="https://img.shields.io/badge/Rust-stable-1E88E5?style=flat-square&logo=rust&logoColor=white" alt="Rust">
+  <img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS-555555?style=flat-square" alt="Windows, Linux, macOS">
+  <a href="https://hub.docker.com/r/fomadev0/kiva-db"><img src="https://img.shields.io/badge/Docker-fomadev0%2Fkiva--db-555555?style=flat-square&logo=docker&logoColor=white" alt="Docker image"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-FPL-555555?style=flat-square" alt="License FPL"></a>
+</p>
+
+<p align="center">
+  <a href="DOCUMENTATION.md"><b>Documentation</b></a> &nbsp;·&nbsp;
+  <a href="DOCUMENTATION.md#what-is-new-in-20">What is new in 2.0</a> &nbsp;·&nbsp;
+  <a href="DOCUMENTATION.md#chapter-33--upgrading-from-kivadb-1x-to-20">Upgrading from 1.x</a> &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">Changelog</a> &nbsp;·&nbsp;
+  <a href="ROADMAP.md">Roadmap</a>
+</p>
+
+---
+
+KivaDB is a multi-model database you can start in one command: typed key-value data, documents with indexes and queries, and vector search for AI, in a single executable written in Rust. You organise it in projects and collections, and talk to it from its shell, from any language (its own protocol, the Redis protocol, or HTTP), or from Kiva Studio, its desktop application. **Current release: 2.0.0**, of 2026-12-25.
 
 ## What it does
 
@@ -130,6 +150,7 @@ Everything is explained step by step, with examples, in **[DOCUMENTATION.md](DOC
 | `examples/hierarchy_*` | Load generators for the hierarchy preview (routing, native TCP, REST and RESP) |
 | `benches/` | The benchmarks: one version against another, and the query planner |
 | `docs/` | For contributors: how 2.0 was designed, measured and tested ([docs/README.md](docs/README.md)) |
+| `assets/` | The KivaDB icon |
 | `Dockerfile`, `docker-compose.yml` | The Docker image and a ready-to-use Compose file |
 | `.github/workflows/` | Tests on Windows, Linux and macOS; releases and the Docker image on every version tag |
 | `DOCUMENTATION.md` | The complete manual |
