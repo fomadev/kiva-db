@@ -56,3 +56,30 @@ table.
 | start after a clean stop | 1 033 ms | 1 023 ms | -1 % |
 | start after a crash | 1 028 ms | 1 024 ms | 0 % |
 | compaction | 687 ms | 504 ms | -27 % |
+
+## Checked again on `main`, before 2.0.0
+
+The same program, `rc.10` (its release executable) against `main` with the
+fix of the encrypted transactions ([#177](https://github.com/fomadev/kiva-db/pull/177)),
+20 000 documents, run twice: 3 rounds, then 5. Every measurement is in
+[`runs/2.0.0-recheck`](runs/2.0.0-recheck).
+
+The machine was busy this time (other services using about two cores, on
+battery): the times are two to four times those above, and one round can
+differ from the next by a factor of two. The medians do not settle a
+change of a few per cent here; what they show:
+
+* **No case is slower in both runs.** The cases furthest apart in the first
+  run turn over in the second: `orders: 10 sorted by total, condition`
+  +78 %, then -31 %; `query an index (100 rows)` +69 %, then -4 %. The
+  simple reads and writes stay within 10 % in both.
+* **What noise moves little is the same:** server CPU time 51.4 s against
+  51.4 s, then 45.2 s against 45.0 s; memory at the end and at its peak
+  within 1 %; data on disk identical, before and after compaction.
+* What changed in the source since rc.10, read for this: the opt-in
+  hierarchy and its gates, a few checks per command (none per row), timing
+  spans on the write and fsync path. The query planner, the scans and the
+  indexes did not change.
+
+A run on a quiet machine, as the one above, is still the one to quote for
+numbers.
