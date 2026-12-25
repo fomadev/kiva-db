@@ -253,7 +253,7 @@ fn no_crash_point_fires_unless_armed() {
 /// server stopped at the `hit`-th batch reaching `point`. After the restart:
 /// the total is whole, and every transfer a client was told committed is
 /// there; only those whose answer never came may or may not be.
-fn concurrent_case(tag: &str, point: &str, hit: u64, made_expected: u64, extra: &[&str]) {
+fn concurrent_case(tag: &str, point: &str, hit: u64, made_expected: std::ops::RangeInclusive<u64>, extra: &[&str]) {
     use std::io::{BufRead, BufReader, Write};
     use std::net::{TcpListener, TcpStream};
     use std::sync::atomic::{AtomicBool, Ordering};
@@ -353,22 +353,25 @@ fn concurrent_case(tag: &str, point: &str, hit: u64, made_expected: u64, extra: 
         "{point}: {made} transfers found, {acked} answered, {unknown} without an answer"
     );
     // Every batch here is a transfer: the one stopped is there or not, as
-    // its point says, and every one before it.
-    assert_eq!(made, made_expected, "{point}");
+    // its point says, and every one before it. A point reached after the
+    // engine lock is released (`batch.before_sync`) may find other clients'
+    // batches already written behind it, at most one per other client: they
+    // are not on disk yet, but a process crash keeps what reached the system.
+    assert!(made_expected.contains(&made), "{point}: {made} transfers found, expected {made_expected:?}");
 }
 
 #[test]
 fn concurrent_commits_stopped_after_the_write() {
-    concurrent_case("crash_concurrent_append", "batch.after_append", 40, 40, &[]);
+    concurrent_case("crash_concurrent_append", "batch.after_append", 40, 40..=40, &[]);
 }
 
 #[test]
 fn concurrent_commits_with_sync_writes_stopped_before_the_fsync() {
     // Group commit: other sessions may wait on the same fsync.
-    concurrent_case("crash_concurrent_sync", "batch.before_sync", 40, 40, &["config set sync_writes true"]);
+    concurrent_case("crash_concurrent_sync", "batch.before_sync", 40, 40..=43, &["config set sync_writes true"]);
 }
 
 #[test]
 fn concurrent_commits_stopped_halfway_through_a_write() {
-    concurrent_case("crash_concurrent_torn", "batch.torn_append", 40, 39, &[]);
+    concurrent_case("crash_concurrent_torn", "batch.torn_append", 40, 39..=39, &[]);
 }
