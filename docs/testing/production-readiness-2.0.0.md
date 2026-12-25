@@ -1,7 +1,10 @@
 # KivaDB 2.0.0 — production readiness audit
 
 Audit of `main` after 2.0.0-rc.10 (`ed26356`), the fixes of this audit
-included. The crashes inside the commit: [transaction-crash-audit.md](transaction-crash-audit.md)
+included, then done again on `main` before the tag of 2.0.0, with the
+fixes of [#176](https://github.com/fomadev/kiva-db/pull/176) and
+[#177](https://github.com/fomadev/kiva-db/pull/177) (section 1.1). The
+crashes inside the commit: [transaction-crash-audit.md](transaction-crash-audit.md)
 and [transaction-crash-matrix.md](transaction-crash-matrix.md).
 
 Each criterion is **PASS** (checked, by the test or the check named),
@@ -10,10 +13,14 @@ would take is said). A PASS covers what its test covers, and nothing more.
 
 ## Decision
 
-**READY for 2.0.0.** The condition set by this audit, the continuous
+**READY for 2.0.0**, on `main` with #177. The condition set by this audit, the continuous
 integration passing on Windows, Linux and macOS, is met (criterion 19). Every blocking criterion
-below is PASS on Windows; the defects this audit found (section 1) are fixed,
-each with a test that fails on 2.0.0-rc.10. What stays NOT TESTED is a
+below is PASS on Windows; the defects this audit found (sections 1 and
+1.1) are fixed, each with a test that fails without its fix (for E2, a
+`cargo audit` that finds nothing; E3 was in a test). The second
+pass found one defect that the first missed, in every release since
+1.5.0 (encrypted transactions, 1.1): 2.0.0 should not be tagged from a
+commit before #177. What stays NOT TESTED is a
 limit of what a test can prove here (power cut, crash of the operating
 system), documented in [17.2](../../DOCUMENTATION.md#172-what-survives-what)
 and section 4, or a check left to the owner (manual tests on Windows of the
@@ -61,6 +68,29 @@ damaged file. A tool that extracts the verifiable records into a new home,
 reading the original only, is left for later; the refused file keeps every
 byte for it.
 
+## 1.1 Found by the second pass, and fixed
+
+| # | Defect | Since | Now |
+|---|---|---|---|
+| E1 | In an encrypted workspace, the last record of every transaction failed its authentication: it was sealed, then given its commit marker, which the tag covers. Reading the key answered `ERR_DATA_CORRUPTED`; `check` listed it damaged and `check repair` left it out; a start without the hint file refused the whole workspace (`damaged at byte ...`) | 1.5.0, to 2.0.0-rc.10 (the write was fixed after rc.10, the records already on disk were not) | [#177](https://github.com/fomadev/kiva-db/pull/177): such a record is read with the header it was sealed with. `an_encrypted_transaction_of_rc10_reads_back_with_and_without_its_hint`, on a home written by the rc.10 release; fails without the fix |
+| E2 | `serde_json` 1.0.154: three advisories (RUSTSEC-2026-0649, -0650, a stack overflow on untrusted input, -0659); `serde` 1.0.229 and `pin-project-lite` 0.2.17 yanked | the lock file of rc.10 | `serde_json` 1.0.157; `cargo audit`: no vulnerability, two warnings (`chrono`, `chrono-tz` unmaintained, no fix published) |
+| E3 | Test F13, `batch.before_sync`: expected 40 to 43 transfers, a run found 44 | the test, not the engine | The other clients go on committing after the point writes its mark: at least 40 kept, every answered one there ([#176](https://github.com/fomadev/kiva-db/pull/176), #177) |
+
+**E1, what it means for the owners of encrypted homes.** No byte was
+lost by the defect itself: the record is whole and its tag is that of the
+header without the marker, which is what 2.0.0 now checks. What could lose
+it is an action taken on its answer: a `check repair` run with an earlier
+version leaves such records out of the compacted file (its copy,
+`store.kiva.bak-<ms>` in 2.0.0, `store.kiva.bak` before, keeps them). The
+CHANGELOG says so. The cost of the fix: the commit marker of an encrypted
+record is not covered by its tag, as up to rc.10; someone who can write the
+file without the key can set it, which only changes whether a transaction
+counts as committed, and is no worse than before.
+
+**Left for 2.1.** `kivadb doctor` checks the checksums of the records, not
+the authentication of encrypted ones: it said `every checksum matches` on
+the homes of E1. Running `check` with the key is what tells.
+
 ## 2. Criteria
 
 | # | Criterion | Result | Evidence |
@@ -73,22 +103,24 @@ byte for it.
 | 6 | A refused file is not changed; the error names file, byte and damage | PASS | `refused()` in `tests/txn_recovery.rs` compares the file byte for byte; R1–R3, E, M |
 | 7 | A damaged collection does not stop the others | PASS | `a_damaged_collection_does_not_stop_the_others` |
 | 8 | A write cut short is still mended without asking | PASS | R4, Z (zeros), F2, F11, F13c, `a_torn_final_write_is_discarded` |
-| 9 | Concurrent commits stopped by a crash (F13) | PASS | 4 clients on a server, stopped at the 40th batch after the write, before a group fsync (`sync_writes`), and halfway through a write: exactly 40, 40, 39 transfers, every answered one there; 3 runs |
+| 9 | Concurrent commits stopped by a crash (F13) | PASS | 4 clients on a server, stopped at the 40th batch after the write, before a group fsync (`sync_writes`), and halfway through a write: 40, at least 40 (40 to 44 seen: the other clients go on, E3), 39 transfers, every answered one there |
 | 10 | Isolation as documented (13.7): conflicts on the keys written, write skew allowed | PASS | `concurrent_transfers_lose_no_update`, `only_the_keys_written_are_checked_at_commit` |
 | 11 | Homes of 1.7.1 open, nothing lost or moved | PASS | `tests/compat.rs` and the fixtures (plain, compressed, encrypted, indexes, TTL, HNSW, accounts), rc.2, rc.3, rc.4 |
 | 12 | Backups and restores | PASS | `tests/backup.rs` (two backups at once, never over a file, damaged archive refused) |
 | 13 | Indexes, TTL, schemas, queries, typed values | PASS | `tests/queries.rs`, `schemas.rs`, `native*.rs`, `expire_events.rs`, `typed_literals.rs`, `numeric_keys.rs` |
 | 14 | Replication and failover | PASS | `tests/failover.rs`, `network.rs` (`replication_and_failover`, `replication_covers_every_workspace`) |
 | 15 | Node.js and Python drivers | PASS | Workflows `Node.js driver` and `Python driver`, green on rc.10; `tests/driver_parity.rs` |
-| 16 | Authentication, grants, TLS, errors | PASS | `tests/network.rs` (logins), `collections.rs` (grants, refusals that hide data), `tls.rs`. Not audited again line by line for this release |
+| 16 | Authentication, grants, TLS, errors | PASS | `tests/network.rs` (logins), `collections.rs` (grants, refusals that hide data), `tls.rs`. Second pass: the changes since rc.10 to `auth.rs`, `http.rs`, `tls.rs`, `config.rs` read; the hierarchy is behind its own settings, off by default, and a user of 1.x without its new field gets one derived at load |
 | 17 | No crash point in the production executables | PASS | rc.10 release: 0 occurrence in the 3 archives, SHA-256 checked; the CI now checks the release executable of each system before archiving it |
-| 18 | Full suite on Windows | PASS | 441 passed, 0 failed, 6 ignored; with the feature, `crash` 14 and `txn_recovery` 11 passed; `cargo fmt --check`, `cargo clippy -D warnings` with and without the feature |
-| 19 | Full suite on Linux and macOS | PASS | CI of [#154](https://github.com/fomadev/kiva-db/pull/154): 30 checks passed (build and tests on Windows x64, Linux x64, macOS arm64, crash points with the feature, release executables checked, drivers), 4 skipped (release-only steps) |
-| 20 | No performance regression | PASS | [stable.md](../benchmarks/stable.md): 20 000 documents, 3 rounds, medians within 3 % but one (+5 %) |
+| 18 | Full suite on Windows | PASS | Second pass, `main` with #177: `cargo test --features crash-points`, 543 passed, 0 failed, 7 ignored; `cargo fmt --check`, `cargo clippy --all-targets -D warnings` with and without the feature (first pass: 441 passed, 6 ignored) |
+| 19 | Full suite on Linux and macOS | PASS | CI of [#177](https://github.com/fomadev/kiva-db/pull/177): 29 checks passed (formatting, lint, tests and crash points on Windows x64, Linux x64, macOS arm64; drivers). One not: `Build for macos (arm64)`, whose tests and crash points passed, stopped at the installation script, which downloads the release already published (`Could not resolve host: github.com`); its three reruns got no macOS runner. First pass: CI of [#154](https://github.com/fomadev/kiva-db/pull/154), 30 checks passed |
+| 20 | No performance regression | PASS | [stable.md](../benchmarks/stable.md): 20 000 documents, 3 rounds, medians within 3 % but one (+5 %). Second pass on a busy machine, 3 then 5 rounds: no case slower in both runs, server CPU time, memory and disk the same ([checked again](../benchmarks/stable.md#checked-again-on-main-before-200)) |
 | 21 | Durability against a power cut or a crash of the operating system | NOT TESTED | Section 4: a limit of what these tests prove, documented |
 | 22 | Recovery of the verifiable records of a refused file | NOT TESTED | Not built; a backup restores; the refused file keeps every byte |
 | 23 | Manual tests on Windows (backup, restore, transactions, a kill) of the build of this branch | NOT TESTED | Left to the owner of the release |
 | 24 | Documentation: migration, CHANGELOG, release notes, compatibility | PASS | Chapter 33 (stop cleanly, `check` first), 17.2, 17.4, 19.2, 13.7; CHANGELOG (Upgrading, Fixed, Added); section 3 here |
+| 25 | Encrypted transactions written by 1.5.0 to rc.10 read back (E1) | PASS (fixed) | `an_encrypted_transaction_of_rc10_reads_back_with_and_without_its_hint` (home of the rc.10 release, with and without its hint, `check` clean); fails without #177 |
+| 26 | No known vulnerability in the dependencies (E2) | PASS | `cargo audit` on the lock file of #177: 0 vulnerabilities, 2 warnings (unmaintained, no fix published) |
 
 ## 3. Compatibility
 
@@ -121,4 +153,6 @@ step is [Chapter 33](../../DOCUMENTATION.md#chapter-33--upgrading-from-kivadb-1x
 cargo test
 cargo test --features crash-points --test crash --test txn_recovery
 cargo clippy --all-targets -- -D warnings
+cargo clippy --all-targets --features crash-points -- -D warnings
+cargo audit
 ```
