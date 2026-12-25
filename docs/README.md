@@ -7,14 +7,26 @@ Users read the manual, [DOCUMENTATION.md](../DOCUMENTATION.md), and what each ve
 | Page | What it explains |
 | :--- | :--- |
 | [DECISIONS.md](architecture/DECISIONS.md) | The choices of 2.0 that the manual applies without arguing for them: moments stored as text, time zones, no upgrade command, readiness, the change journal, the order of values and the query plans |
+
+### Design notes of 2.0.0
+
+Written before the code of each feature, and kept because the source and the tests cite their sections. Where a note and the manual differ, the manual describes what 2.0.0 does.
+
+| Page | What it designed |
+| :--- | :--- |
 | [NUMERIC_TYPES.md](architecture/NUMERIC_TYPES.md) | `int`, `float` and `decimal` in place of `number` |
 | [TEMPORAL_FORMATS.md](architecture/TEMPORAL_FORMATS.md) | Dates, times and datetimes, the formats of each country, typed literals |
 | [NATIVE_DOCUMENTS.md](architecture/NATIVE_DOCUMENTS.md) | Typed values inside documents, the `KDOC` encoding and storage format 3, extended JSON |
 | [RANDOM_FUNCTIONS.md](architecture/RANDOM_FUNCTIONS.md) | Random values, UUIDs, shuffling, sampling, `order by random()` |
 | [PROJECTS_AND_COLLECTIONS.md](architecture/PROJECTS_AND_COLLECTIONS.md) | Projects and collections, their folders, export and import, expiry in the change journal |
-| [WORKSPACE_HIERARCHY.md](architecture/WORKSPACE_HIERARCHY.md) | The opt-in hierarchy preview: its model, the offline migration and the physical layout export |
-| [NATIVE_HIERARCHICAL_PROTOCOL.md](architecture/NATIVE_HIERARCHICAL_PROTOCOL.md) | The `hierarchy/1` negotiation of the native TCP protocol, for the preview |
-| [HIERARCHICAL_REST_RESP.md](architecture/HIERARCHICAL_REST_RESP.md) | The REST and Redis listeners of the preview, their authorization and limits |
+
+### The hierarchy preview (opt-in, finished in 2.1)
+
+| Page | What it explains |
+| :--- | :--- |
+| [WORKSPACE_HIERARCHY.md](architecture/WORKSPACE_HIERARCHY.md) | Its model, the offline migration and the physical layout export |
+| [NATIVE_HIERARCHICAL_PROTOCOL.md](architecture/NATIVE_HIERARCHICAL_PROTOCOL.md) | The `hierarchy/1` negotiation of the native TCP protocol |
+| [HIERARCHICAL_REST_RESP.md](architecture/HIERARCHICAL_REST_RESP.md) | The REST and Redis listeners, their authorization and limits |
 
 ## benchmarks: what it costs
 

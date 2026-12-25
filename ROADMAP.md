@@ -2,34 +2,11 @@
 
 What KivaDB contains is described in [DOCUMENTATION.md](DOCUMENTATION.md), and each version's changes in [CHANGELOG.md](CHANGELOG.md). This page lists what was considered and left for later, and why. Each item says what it would really take, so that decisions are made on facts.
 
-## Delivered in 1.0.0 (for reference)
+## Where KivaDB stands: 2.0.0
 
-* Key-value, JSON documents, secondary indexes, queries and aggregates
-* **Vector search** with in-memory vector indexes (exact search)
-* **Redis protocol** on port 6379 (strings, counters, expiry, hashes, lists, transactions)
-* **Optional value cache** in memory
-* **Server-Sent Events** on `/v1/stream`, besides WebSocket
-* **Official Node.js driver** (`drivers/node`), Rust client in the crate
-* Shell with persistent history and Tab completion
-* Kiva Studio: data browser, query builder with execution plans, similarity search, activity feed with alerts, users, server health
-* Ready-made executables for Windows x64, Linux x64 and macOS Apple Silicon, and the Docker image `fomadev0/kiva-db`, published automatically for every version
+2.0.0 (2026-12-25) brings projects and collections with grants on either, exact numbers (`int`, `float`, `decimal`), dates, times and datetimes with time zones, documents that keep the type of every value, random values and UUIDs, `export` / `import`, `kivadb doctor`, and the managed hierarchy as an opt-in preview. What it contains is in [DOCUMENTATION.md](DOCUMENTATION.md) ([what is new in 2.0](DOCUMENTATION.md#what-is-new-in-20)); what each earlier version added is in [CHANGELOG.md](CHANGELOG.md).
 
-## Delivered since (for reference)
-
-* **1.0.1** `kivadb start` shows every port it opened
-* **1.1.0** `kivadb update`, a daily check for new releases, `install.sh`
-* **1.2.0** Editors may compact their own personal workspace
-* **1.3.0** Redis compatibility complete enough to replace Redis as short-lived memory: Lua scripts (`EVAL`), RESP3, numbered databases, `EXPIRE` options, atomic counters across connections
-* **1.4.0** **TLS** on every port with certificates checked by fingerprint, commands over several lines, `.kva` command files, `install.ps1` for Windows
-* **1.5.0** **Encryption at rest**, **automatic failover**, **HNSW** vector index, **semantic cache**, Redis **sets, sorted sets and publish/subscribe**, `kivadb backup` / `restore`, `if not exists` / `if exists`
-* **1.5.1** `config set` tells correctly whether a setting applies at once or at the next start; `help` lists the semantic cache, HNSW and failover commands
-* **1.6.0** Queries with `and` / `or` / `not` and aggregates with `group by`; hash indexes; HNSW quantization (`sq8`), filtered search and `tune ... auto`; semantic cache invalidated by `depends`; Redis streams, blocking commands, `WATCH`, JSON commands and millisecond expiry; replication of every workspace; memory bounds; faster group commit
-* **1.6.1** The message that refuses text where a vector is expected no longer contains runs of spaces
-* **1.7.0** Conditions with `in`, `like` and `ilike`; **unique indexes**, on several fields and optionally `ignore case`, with a stable `UNIQUE` error; keys named by KivaDB with `add` (ObjectId format); Node.js driver 1.1.0 (`add`, `query`); a guide for applications coming from MongoDB
-* **1.7.1** `kivadb run`, `source` and `script load` read files saved by Windows PowerShell (UTF-16, or UTF-8 with a byte order mark)
-* **2.0.0** **Projects and collections**, with grants on a collection or a project; exact numbers (`int`, `float`, `decimal`); **dates, times and datetimes** with time zones and local formats; documents that keep the type of every value (storage format 3); random values and UUIDs; `order by`, a query planner and `explain analyze`; the **change journal**; NDJSON export and import; `kivadb doctor`; transactions tested against crashes at every step of a commit, and damaged files refused; the **Python driver**, and both drivers in extended mode ([DOCUMENTATION.md, what is new in 2.0](DOCUMENTATION.md#what-is-new-in-20))
-
-## Left for 2.1
+## Next: 2.1
 
 What 2.0.0 was designed to leave out, so that the release came first:
 
