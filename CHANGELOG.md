@@ -2,9 +2,9 @@
 
 Every version of KivaDB, newest first. Version numbers follow [Semantic Versioning](https://semver.org): MAJOR for incompatible changes, MINOR for new features, PATCH for compatible improvements and fixes.
 
-## [Unreleased]
+## 2.0.0 - 2026-12-25
 
-Accounts reach only what they are granted, and projects group the workspaces of one application under its name (`travel.places`, `school.places`). Dates, times and datetimes are types of their own, with time zones.
+The first major version since 1.0. Projects group the collections of one application under its name (`shop.orders`, `shop.users`), and accounts reach only the collections or projects they are granted. Numbers are exact (`int`, `float`, `decimal`), dates, times and datetimes are types of their own, with time zones, and documents keep the type of every value inside them. How to upgrade from 1.x, and how to go back: [Chapter 33](DOCUMENTATION.md#chapter-33--upgrading-from-kivadb-1x-to-20) of the manual.
 
 ### Upgrading
 
