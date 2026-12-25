@@ -43,6 +43,20 @@ What 2.0.0 was designed to leave out, so that the release came first:
 | **A `duration` type** | Store "30 days" as a value | `+ 30 days` already shifts moments; a stored duration needs its own text form and arithmetic |
 | **Power-cut tests** | Proof of what survives a power cut, not only a crash of the process | A machine or a file system that drops what was not synced, stopped at random |
 
+### Finishing the managed hierarchy
+
+2.0.0 ships the managed hierarchy (workspace, project, collection, each with a stable identity) as an opt-in preview: catalog, lifecycle, grants, local routing, `hierarchy/1` over TCP, REST under `/v2/workspaces` with revocable sessions, and RESP with `KIVA.USE`. What it still needs before it can serve production data, as the [readiness report](docs/testing/workspace-hierarchy-readiness.md) records:
+
+| Item | What it brings | What it takes |
+| :--- | :--- | :--- |
+| **Drivers on the hierarchy** | The Node.js and Python drivers reach a managed collection by workspace, project and name | Negotiating `hierarchy/1`, handles per resource, and the same contract tests in both languages |
+| **Push and subscriptions** | Live notifications and the change journal for managed collections | Subscriptions bound to a collection's identity, rechecked when a grant is revoked, with a resume position |
+| **Backup and restore by level** | Save and restore one workspace, one project or one collection, with its identities and grants | A coherent snapshot of the catalog and the stores it names, checksums, and a restore that detects collisions and survives a stop |
+| **Replication of managed collections** | Replicas and failover for the hierarchy, as the classic layout has them | The catalog and each managed store in the replication log, in order, with their identities |
+| **`doctor` and reattachment** | Check a managed home, and bring back a retired resource | Read-only checks of the catalog against the stores, and a reattachment that never reuses an old grant |
+| **Final migration** | Move a 1.x or 2.0 home to the hierarchy for good | A quiesced cutover that captures every write after the staged copy, verified, with a documented way back |
+| **The hierarchy by default** | One model everywhere, without the preview options | A decision on compatibility: in 2.0, `workspace` is a name for a collection, kept until 3.0 |
+
 ## Next, in order of value
 
 | Item | What it brings | What it takes |
