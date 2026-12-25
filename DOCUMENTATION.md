@@ -355,7 +355,7 @@ Run 'kivadb update' to install the latest release.
 
 The check never slows a command down and never runs for scripts, services, `kivadb serve` or containers (only when a person is at the terminal). Its result is kept in `version_check.json` in the home directory. Set `KIVADB_NO_UPDATE_CHECK=1` to turn it off.
 
-**By hand.** Stop KivaDB, replace the `kivadb` file with the new one, start again. Either way, the data, the users and the configuration live in the home directory, not in the executable, so they are kept. KivaDB 1.7.0 writes storage format `1`; if a later version ever changes the format, its release notes will say how to convert. Since 1.6.0, the files hold expiry times in milliseconds: 1.6.0 reads the files of earlier versions and converts their expiry times in seconds, but an earlier version must not be put back on files written by 1.6.0, whose keys with a TTL would no longer expire. An earlier version does not know the unique indexes of 1.7.0: it does not check them, and it may forget them when it saves its index definitions; if you go back and forth, check `indexes` and create them again. Make a backup before upgrading if you may need to go back ([17.7](#177-backups)). To move from 1.x to 2.0, follow [Chapter 33](#chapter-33--upgrading-from-kivadb-1x-to-20).
+**By hand.** Stop KivaDB, replace the `kivadb` file with the new one, start again. Either way, the data, the users and the configuration live in the home directory, not in the executable, so they are kept. If a later version changes the storage format, its release notes say how to convert and whether going back is possible. Make a backup before upgrading if you may need to go back ([17.7](#177-backups)). To move from 1.x to 2.0, follow [Chapter 33](#chapter-33--upgrading-from-kivadb-1x-to-20).
 
 ### 1.7 Uninstalling
 
@@ -595,7 +595,7 @@ In a terminal the shell behaves like a modern command line:
 
 The history is kept between sessions in `history.txt` in the home directory. Commands that contain a password (`create user ... identified by`, `modify user ... password`, `auth`) are never written to it.
 
-**The prompt shows where you are** (since 2.0): `kiva>` in the `default` collection, `kiva[travel.places]>` in another one, and `kiva[travel]>` after `use travel`, a project with no collection chosen yet ([14.8](#148-collections)). It is the same when the shell is connected to a running server. Scripts and `-e` print no prompt.
+**The prompt shows where you are**: `kiva>` in the `default` collection, `kiva[travel.places]>` in another one, and `kiva[travel]>` after `use travel`, a project with no collection chosen yet ([14.8](#148-collections)). It is the same when the shell is connected to a running server. Scripts and `-e` print no prompt.
 
 **Errors** start with `Error:` and say what went wrong. When the command itself was not understood, a second line gives its form:
 
@@ -692,7 +692,7 @@ OK: classe:1 saved.
 * A document that is never closed is refused **before anything runs**: `data.kva:7: this command opens a { or [ that is never closed`.
 * The file is read on the machine where you type the command, and runs where the shell is connected: `kivadb --connect 31.25.236.110:2911 --tls -u kiva run data.kva` fills a remote server.
 * In the shell, `source "data.kva"` runs a file the same way.
-* **Encoding.** A file is read as UTF-8, with or without a byte order mark, or as UTF-16 with one. A file written on Windows by PowerShell (`>`, `Out-File`, `Set-Content`) or by Notepad therefore runs as it is (since 1.7.1). Other bytes are refused before anything runs: `cannot read data.kva: it is not UTF-8 text`. `script load` reads Lua files the same way ([26](#chapter-26--lua-scripting)).
+* **Encoding.** A file is read as UTF-8, with or without a byte order mark, or as UTF-16 with one. A file written on Windows by PowerShell (`>`, `Out-File`, `Set-Content`) or by Notepad therefore runs as it is. Other bytes are refused before anything runs: `cannot read data.kva: it is not UTF-8 text`. `script load` reads Lua files the same way ([26](#chapter-26--lua-scripting)).
 * `set` only creates keys, so a file that creates keys fails the second time it runs (`Key 'nameA' already exists`). To make a file you can run again, write `set ... if not exists` (the keys already there are kept) or start it with `del ... if exists` (they are created again with the file's values).
 * Kiva Studio runs `.kva` files from its Console ([24.7](#247-kiva-studio-the-graphical-client)).
 
@@ -1654,7 +1654,7 @@ acc:1.balance: 1150.25 [decimal]
 * **Types**: `decimal "..."`, `date "..."`, `datetime "..."`, `time "..."`, and `int`, `float`, `string`, `bool`, `uuid "..."` (a checked text). `now()`, `today()` and `+ 30 days` work inside documents too ([5.8](#58-date-datetime-time)). They are read by `set`, `update`, `add`, `json set`, `json append`, `json insert`, `json incr` and `.kva` files.
 * **`get <key>` shows such a document in this syntax**, its dates in your formats, so that what is shown can be typed back. The rows of `get where` show it as plain JSON.
 * **In conditions**, a typed value compares exactly: `get where acc:*.balance = decimal "1250.5"` finds `1250.50`, with or without an index. A native date and the text `"2026-01-15"` are one value for queries and unique indexes.
-* **Storage**: a document holding one of these values is kept in KivaDB's binary encoding (`KDOC`), and the first one raises the data file to storage format 3, which 2.0.0-rc.2 and 1.x refuse ([19.4](#194-the-data-file-byte-by-byte)). `kivadb doctor` names the format of each workspace ([17.9](#179-kivadb-doctor--a-health-check-of-the-home)).
+* **Storage**: a document holding one of these values is kept in KivaDB's binary encoding (`KDOC`), and the first one raises the data file to storage format 3, which KivaDB 1.x refuses ([19.4](#194-the-data-file-byte-by-byte)). `kivadb doctor` names the format of each workspace ([17.9](#179-kivadb-doctor--a-health-check-of-the-home)).
 * **Programs** receive decimals and moments as texts, unless they ask for extended JSON ([20.4](#204-structured-requests-for-tools)).
 
 **From texts to typed values.** Documents written before 2.0.0, or by programs sending plain JSON, hold dates and amounts as texts. `convert` turns the texts of one field into typed values:
@@ -3653,7 +3653,7 @@ kivadb doctor --json > doctor.json || echo "KivaDB needs attention"
 
 ### 17.10 Export and import (NDJSON)
 
-Since 2.0, `export` writes the keys of a collection to a text file, one JSON object per line (NDJSON), and `import` reads such a file back into a collection:
+`export` writes the keys of a collection to a text file, one JSON object per line (NDJSON), and `import` reads such a file back into a collection:
 
 ```bash
 kivadb export travel.places -o places.ndjson [--keys city:*]
@@ -4079,7 +4079,7 @@ An error comes back with status 1 and the message as payload, as for every reque
 
 ---
 
-**Extended JSON.** By default, values travel as plain JSON, as in 1.x: a decimal as its text (`"1250.50"`), a date or a datetime inside a document as its ISO text. A request with `"types": "extended"` keeps every type, both ways:
+**Extended JSON.** By default, values travel as plain JSON: a decimal as its text (`"1250.50"`), a date or a datetime inside a document as its ISO text. A request with `"types": "extended"` keeps every type, both ways:
 
 | Value | Extended JSON |
 | :--- | :--- |
@@ -4098,7 +4098,7 @@ An error comes back with status 1 and the message as payload, as for every reque
 ```
 
 * `get`, the rows of `query` and `changes` answer in extended JSON; `put` and `add` read it, so a value read can be written back as it is, and put in a condition as it is. An answer names the kind of a number key (`"type": "int"`); plain JSON keeps `"number"`.
-* Without `types`, a `{"$decimal": "1"}` written by `put` stays an object with a key `$decimal`, as in 1.x. Conditions read these tags in both modes: `{"field": "balance", "cmp": "=", "value": {"$decimal": "1250.5"}}`.
+* Without `types`, a `{"$decimal": "1"}` written by `put` stays an object with a key `$decimal`. Conditions read these tags in both modes: `{"field": "balance", "cmp": "=", "value": {"$decimal": "1250.5"}}`.
 * `types` is `"plain"` or `"extended"`; another value is refused. Aggregates, `similar` and the semantic cache answer plain JSON. Redis clients always get plain JSON.
 
 ## Chapter 21 — The REST API
@@ -4392,7 +4392,7 @@ curl "http://localhost:8080/v1/changes?cursor=54a087b71d59813c0000000000000004&w
 
 #### Expiries
 
-Since 2.0, a key whose TTL ran out ([Chapter 7](#chapter-7--expiring-keys-ttl)) gives a change `expire`, so that a program mirroring the data learns it is gone:
+A key whose TTL ran out ([Chapter 7](#chapter-7--expiring-keys-ttl)) gives a change `expire`, so that a program mirroring the data learns it is gone:
 
 ```json
 {"seq": 9, "op": "expire", "key": "session:1", "type": null, "value": null, "created": null,
@@ -4419,7 +4419,7 @@ Reading the journal needs read access to the workspace, checked at every read (a
 #### Limits
 
 * **Per node.** Each node keeps its own journal and numbers its own changes. A replica with `changes enable` journals what its master sends; a cursor of the master means nothing there (`CURSOR_INVALID`). After a failover, readers resynchronise from the new master.
-* **Expirations** are changes since 2.0 (`expire`, above), but they are journaled when seen, about a second after the deadline at most. A reader that must hide a key at its exact deadline also applies the `expires_at` of its `set`. Before 2.0 they were not journaled.
+* **Expirations** are changes (`expire`, above), but they are journaled when seen, about a second after the deadline at most. A reader that must hide a key at its exact deadline also applies the `expires_at` of its `set`.
 * **Backups** hold the data, not the journal: a restored workspace starts a new journal (its cursors are new), as does a reset cut short by a crash.
 * Writes cost a little more with a journal (the record is written twice, the value once more unless `keys only`); a workspace without one pays nothing.
 * KivaDB 1.x ignores the journal (`store.kiva.changes`), which does not change the data file.
@@ -4934,9 +4934,9 @@ await db.subscribe("user:*");
 
 To encrypt the connection, add `tls: { fingerprint: "..." }` with the fingerprint shown by `kivadb tls` ([16.11](#1611-encrypted-connections-tls)). Its README lists every method.
 
-From driver **1.2.0** (with KivaDB 2.0 or later), a JavaScript `Date` is stored as a `datetime` and comes back as a `Date`; a `date` or a `time` is given as text with its type: `db.set("born", "2004-05-09", { type: "date" })` ([5.8](#58-date-datetime-time)).
+A JavaScript `Date` is stored as a `datetime` and comes back as a `Date`; a `date` or a `time` is given as text with its type: `db.set("born", "2004-05-09", { type: "date" })` ([5.8](#58-date-datetime-time)).
 
-From driver **1.1.0** (with KivaDB 1.7.0 or later), `add` stores a document under a key KivaDB names ([6.7](#67-add--let-kivadb-name-the-key)), `query` takes a condition as JSON with `in`, `like` and `ilike` ([11.1](#111-the-condition), [20.4](#204-structured-requests-for-tools)), and an error keeps the code word of KivaDB's message in `err.code`, such as `UNIQUE` for a write a unique index refuses ([11.7](#117-unique-indexes)):
+`add` stores a document under a key KivaDB names ([6.7](#67-add--let-kivadb-name-the-key)), `query` takes a condition as JSON with `in`, `like` and `ilike` ([11.1](#111-the-condition), [20.4](#204-structured-requests-for-tools)), and an error keeps the code word of KivaDB's message in `err.code`, such as `UNIQUE` for a write a unique index refuses ([11.7](#117-unique-indexes)):
 
 ```javascript
 const { key, id } = await db.add("place:", { type: "QUARTIER", parent: "place:1", name: "Katindo" });
@@ -4952,7 +4952,7 @@ try {
 }
 ```
 
-Driver 1.0.0 has neither `add` nor `query`; its `api()` sends the same structured requests. **A minimal client to read**: [`examples/nodejs/kiva.js`](examples/nodejs/kiva.js) shows the protocol in about fifty lines:
+`api()` sends any structured request as it is. **A minimal client to read**: [`examples/nodejs/kiva.js`](examples/nodejs/kiva.js) shows the protocol in about fifty lines:
 
 ```javascript
 const { KivaClient } = require("./kiva");
@@ -4992,7 +4992,7 @@ event: del product:1
 
 `exec` sends any command of this manual and returns the output lines; it throws when the command reports an error.
 
-**Native values (driver 1.3.0, KivaDB 2.0.0).** `connect({ types: "extended" })` keeps every type, inside documents too: an integer beyond ±(2^53 - 1) comes back as a `BigInt`, a `decimal` as text or as an instance of the class given as `decimal` (`connect({ types: "extended", decimal: Decimal })` with decimal.js or any class built from a text; the driver depends on none), and a `Date` inside a document is stored as a `datetime`. In conditions, a `Date`, a `BigInt` and such a decimal compare exactly in both modes. Without `types`, the driver answers as before. Extended mode is refused, with the version found, by a server older than 2.0.0.
+**Native values.** `connect({ types: "extended" })` keeps every type, inside documents too: an integer beyond ±(2^53 - 1) comes back as a `BigInt`, a `decimal` as text or as an instance of the class given as `decimal` (`connect({ types: "extended", decimal: Decimal })` with decimal.js or any class built from a text; the driver depends on none), and a `Date` inside a document is stored as a `datetime`. In conditions, a `Date`, a `BigInt` and such a decimal compare exactly in both modes. Without `types`, the driver answers as before. Extended mode is refused, with the version found, by a server of KivaDB 1.x.
 
 ### 24.4 Python
 
@@ -5037,7 +5037,7 @@ call("DELETE", "/v1/key/city:1")
 
 When authentication is on, add the header `Authorization: Basic <base64 of "user:password">` to each request. Note that `urlopen` raises an exception for answers such as 404. The `redis` package works too, through the Redis protocol ([24.6](#246-redis-libraries)).
 
-**Native values (driver 1.1.0, KivaDB 2.0.0).** `kivadb.connect(..., types="extended")` keeps every type, inside documents too: `decimal.Decimal`, `date`, `time` and aware `datetime` are written as native values and come back as themselves, and a key can hold a `Decimal`. A `Decimal` that is not finite or has more than 28 digits is refused, and so is an `int` beyond 64 bits (store it as a `Decimal`). Without `types`, a `Decimal` is refused, so that none is stored as a text unnoticed. In conditions, these objects compare exactly in both modes: `db.query("acc:*", {"field": "balance", "cmp": ">", "value": Decimal("1000")})`.
+**Native values.** `kivadb.connect(..., types="extended")` keeps every type, inside documents too: `decimal.Decimal`, `date`, `time` and aware `datetime` are written as native values and come back as themselves, and a key can hold a `Decimal`. A `Decimal` that is not finite or has more than 28 digits is refused, and so is an `int` beyond 64 bits (store it as a `Decimal`). Without `types`, a `Decimal` is refused, so that none is stored as a text unnoticed. In conditions, these objects compare exactly in both modes: `db.query("acc:*", {"field": "balance", "cmp": ">", "value": Decimal("1000")})`.
 
 ### 24.5 Rust
 
@@ -5383,7 +5383,7 @@ KivaDB keeps its group state in `[failover]` too (`node_id`, `epoch`, `voted`, `
 
 * **Users.** A replica has the master's accounts: an account created, changed or removed on the master is the same on its replicas. That is what lets applications log in to the new master after a failover. The replica's own accounts are replaced when it starts following: keep the master's administrator password at hand.
 * **One stream.** Every workspace travels on the same connection and the same sequence, in the order the master committed the operations. A replica therefore never sees a workspace further ahead than another.
-* **Versions.** A node of KivaDB 2.x and a node of 1.x never follow each other: upgrade a group as a whole ([33.5](#335-a-replication-group)). Within 1.x, a master refuses a replica of a version older than 1.6.0, which knew only the default workspace: it would apply every workspace's changes to its default one.
+* **Versions.** A node of KivaDB 2.x and a node of 1.x never follow each other: upgrade a group as a whole ([33.5](#335-a-replication-group)).
 
 ---
 
@@ -5641,7 +5641,7 @@ histogram_quantile(0.95, rate(kiva_request_duration_seconds_bucket[5m]))
 histogram_quantile(0.95, sum by (command, le) (rate(kiva_command_duration_seconds_bucket[5m])))
 ```
 
-The kinds of command (since 2.0) are a fixed list, so that the number of series stays small; no key and no user name ever becomes a label:
+The kinds of command are a fixed list, so that the number of series stays small; no key and no user name ever becomes a label:
 
 | `command` | Commands |
 | :--- | :--- |
@@ -6354,7 +6354,7 @@ KivaDB 2.0 opens the homes of 1.x as they are: there is no conversion to run and
 | Accounts | Migrated at the first start: each personal workspace `u_<name>` becomes a write grant and the account's default workspace ([16.4](#164-workspaces-and-grants)) |
 | New accounts | Reach **no workspace** until an admin grants them some ([16.3](#163-managing-accounts)) |
 | `compact` by an editor | Needs write access to every workspace of the project (`grant write on travel.*`), instead of the personal workspace |
-| Storage format | Stays `1`, until the first `date`, `datetime` or `time` key is written to a workspace: that file moves to format `2`, which 1.x refuses. The first document holding a typed value (`decimal "..."`, a date inside a document) or the first `decimal` key moves it to format `3`, which 2.0.0-rc.2 and 1.x refuse ([19.4](#194-the-data-file-byte-by-byte)). `kivadb doctor` names the format of each workspace |
+| Storage format | Stays `1`, until the first `date`, `datetime` or `time` key is written to a workspace: that file moves to format `2`, which 1.x refuses. The first document holding a typed value (`decimal "..."`, a date inside a document) or the first `decimal` key moves it to format `3`, which KivaDB 1.x refuses ([19.4](#194-the-data-file-byte-by-byte)). `kivadb doctor` names the format of each workspace |
 | Replication | A 2.x node and a 1.x node never follow each other ([33.5](#335-a-replication-group)) |
 
 These homes are kept in the repository and opened by every test run of 2.0 (`tests/compat.rs`): plain, compressed, encrypted, with indexes, a unique index, expiry, an HNSW graph, workspaces and accounts, all written by the 1.7.1 executable.
